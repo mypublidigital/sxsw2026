@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SXSW 2026 - Guia de Ativações</title>
+  
+  <!-- Carregando Tailwind CSS direto do navegador -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Carregando React e Babel para fazer tudo rodar em 1 arquivo -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Esconder a barra de rolagem dos filtros no celular */
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans pb-24 selection:bg-pink-500 selection:text-white">
+  
+  <div id="root"></div>
+
+  <!-- Nosso aplicativo inteiro aqui dentro -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    // Ícones em SVG para não precisarmos instalar bibliotecas externas
+    const IconShare = ({size=20, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>;
+    const IconMapPin = ({size=16, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>;
+    const IconCalendar = ({size=16, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>;
+    const IconClock = ({size=16, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+    const IconInfo = ({size=12, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>;
+    const IconMusic = ({size=16, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>;
+    const IconTent = ({size=16, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 20 10 4"/><path d="m5 20 9-16"/><path d="M3 20h18"/><path d="m12 15-3 5"/><path d="m12 15 3 5"/></svg>;
+    const IconZap = ({size=16, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>;
+    const IconExternalLink = ({size=16, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>;
+    const IconX = ({size=20, className=""}) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+
+    // Base de Dados dos Eventos
+    const eventsData = [
+      { id: 1, title: "SXSW 2026 Music Opening Party", type: "show", date: "14 de março", time: "20:00", location: "Stubb's Waller Creek Amphitheater", description: "Festa de abertura oficial encabeçada pelo The All-American Rejects e outras atrações.", tags: ["Música", "Oficial"] },
+      { id: 2, title: "Spotify 20: Live at Stubb's", type: "show", date: "14 de março", time: "20:00", location: "Stubb's Waller Creek Amphitheater", description: "Show comemorativo de 20 anos do Spotify. Alanis Morissette faz um raro DJ set e divide palco com novos nomes.", tags: ["Música", "Imperdível"] },
+      { id: 3, title: "Jack Johnson & Hermanos Gutiérrez", type: "show", date: "13 de março", time: "21:00", location: "ACL Live at the Moody Theater", description: "Show especial ligado ao lançamento do documentário musical SURFILMUSIC.", tags: ["Música", "Especial"] },
+      { id: 4, title: "Showcase - Ty Dolla $ign", type: "show", date: "16 de março", time: "23:00", location: "Empire Control Room", description: "Apresentação de um dos nomes mais influentes do R&B e hip-hop contemporâneo.", tags: ["Música", "Hip-hop"] },
+      { id: 5, title: "Showcase - Don Toliver", type: "show", date: "13 de março", time: "18:30", location: "Moody Amphitheater at Waterloo Park", description: "Um dos rappers mais populares da nova geração do Texas.", tags: ["Música", "Rap"] },
+      { id: 6, title: "SP House", type: "casa", date: "13 a 16 de março", time: "O dia todo", location: "Congress Av. x 3rd St", description: "Hub sem fronteiras onde o mundo encontra São Paulo e o Brasil. Encontros, música ao vivo e experiências imersivas.", tags: ["Brasil", "Networking"] },
+      { id: 7, title: "Casa Minas", type: "casa", date: "14 a 16 de março", time: "O dia todo", location: "Parlor Room, 88 Rainey St.", description: "A Casa Minas reúne negócios, gastronomia (pão de queijo!), moda e música ao vivo em um hub vibrante.", tags: ["Brasil", "Estreia"] },
+      { id: 8, title: "German Haus", type: "casa", date: "12 a 16 de março", time: "O dia todo", location: "Speakeasy, 412 Congress Ave.", description: "Engenharia alemã e criatividade digital, startups, happy hours e apresentações musicais.", tags: ["Internacional"] },
+      { id: 9, title: "British Music Embassy (BME)", type: "casa", date: "12 a 18 de março", time: "O dia todo / Noite", location: "Palm Door on Sixth Patio, 508E 6th St.", description: "A presença musical oficial do Reino Unido. Showcases que celebram a cena britânica.", tags: ["Música", "Internacional"] },
+      { id: 10, title: "FuturePIXEL House", type: "casa", date: "13 de março", time: "O dia todo", location: "Mexic-Arte Museum, 419 Congress Ave.", description: "Instalações imersivas e labs explorando como a cultura evolui após a IA.", tags: ["Tecnologia", "Inscrição Prévia"] },
+      { id: 11, title: "Space House", type: "casa", date: "14 e 15 de março", time: "O dia todo", location: "IMXP Headquarters, 201E 5th St.", description: "Experiência imersiva dedicada ao novo espaço e ao setor espacial comercial.", tags: ["Inovação", "Inscrição Prévia"] },
+      { id: 12, title: "Czech House", type: "casa", date: "12 e 13 de março", time: "O dia todo", location: "Augustine, 86 Rainey St", description: "Hub oficial da República Tcheca reunindo inovação, experiências gastronômicas e musicais.", tags: ["Internacional"] },
+      { id: 23, title: "Ireland House", type: "casa", date: "13 e 14 de março", time: "O dia todo", location: "Marlow, 700E 6th St.", description: "Experiência focada na Irlanda com debates, apresentações, networking e música.", tags: ["Internacional", "Networking"] },
+      { id: 24, title: "Malaga House", type: "casa", date: "13 de março", time: "O dia todo", location: "Husch Blackwell, 111 Congress Ave.", description: "Plataforma que conecta Espanha e EUA. Destaca as contribuições hispânicas para a história americana.", tags: ["Internacional", "Cultura"] },
+      { id: 25, title: "Slovak House", type: "casa", date: "14 de março", time: "O dia todo", location: "Q Branch, 200E 6th St.", description: "Conecta empresas da Eslováquia ao ecossistema do Texas. Reúne fundadores e investidores.", tags: ["Internacional", "Inscrição Prévia"] },
+      { id: 26, title: "Tennessee House", type: "casa", date: "14 e 15 de março", time: "O dia todo", location: "Electric Shuffle, 91 Red River St.", description: "Apresenta inovação do estado do Tennessee acompanhada da hospitalidade do sul e bons brindes.", tags: ["EUA", "Brindes"] },
+      { id: 27, title: "Keystone House", type: "casa", date: "14 de março", time: "O dia todo", location: "Half Step, 75 1/2 Rainey St.", description: "Apresenta o melhor da Pensilvânia com Philly cheesesteaks e festa de encerramento.", tags: ["EUA", "Comida"] },
+      { id: 28, title: "La French Touch Rendez-Vous", type: "casa", date: "14 de março", time: "O dia todo", location: "Venue 6, 516E 6th St.", description: "Inovação francesa (IA, creator economy, moda), com petiscos de dia e shows à noite.", tags: ["Internacional", "Inscrição Prévia"] },
+      { id: 29, title: "Bogotá Region House", type: "casa", date: "15 de março", time: "O dia todo", location: "Mexic-Arte Museum, 419 Congress Ave.", description: "Estreia de Bogotá com 15 empresas, networking, música ao vivo e o Bogotá Creative Market.", tags: ["Internacional", "Estreia"] },
+      { id: 30, title: "Poland @ SXSW", type: "casa", date: "15 de março", time: "O dia todo", location: "Q Branch, 200E 6th St.", description: "Seleção de empresas de tecnologia polonesas (IA, cibersegurança, fintech, games).", tags: ["Internacional", "Tecnologia"] },
+      { id: 31, title: "New Mexico House", type: "casa", date: "16 de março", time: "O dia todo", location: "The Courtyard ATX, 208W 4th St.", description: "Interseção entre raízes culturais e ecossistema de negócios do Novo México.", tags: ["EUA", "Inscrição Prévia"] },
+      { id: 32, title: "Work AI House", type: "casa", date: "16 e 17 de março", time: "O dia todo", location: "El Cockfight, 121E 5th St.", description: "O futuro do trabalho com demos de IA, promovido pela Glean.", tags: ["Tecnologia", "Inscrição Prévia"] },
+      { id: 33, title: "Rio Grande do Sul", type: "casa", date: "Datas a confirmar", time: "O dia todo", location: "Innovation Clubhouse (Brazos Hall)", description: "Presença oficial do estado do RS como hub de inovação no festival.", tags: ["Brasil", "Inovação"] },
+      { id: 44, title: "Taiwan Beats", type: "casa", date: "13 de março", time: "O dia todo", location: "Venue 6, 516E 6th St.", description: "Encontro dinâmico para criadores asiáticos, artistas e profissionais da indústria abordando processos criativos.", tags: ["Música", "Networking"] },
+      { id: 45, title: "Public House by Stanford d.school", type: "casa", date: "14 de março", time: "O dia todo", location: "Thompson Hotel / Red River Ballroom", description: "Dia inteiro explorando tecnologia e humanidade. Ativações criativas e livros de design gratuitos nos intervalos.", tags: ["Educação", "Inscrição Prévia"] },
+      { id: 13, title: "R2 Electric Joy Ride by Rivian", type: "ativacao", date: "13 a 18 de março", time: "Horários agendados", location: "800 Congress Street Closure", description: "Test drive (banco do passageiro) em terreno off-road no novo veículo elétrico da Rivian.", tags: ["Experiência", "Inscrição Prévia"] },
+      { id: 14, title: "Rivian Electric Roadhouse", type: "ativacao", date: "13 a 18 de março", time: "O dia todo / Noite", location: "Electric Roadhouse, 208S Congress Ave.", description: "A casa da patrocinadora master com curadoria musical especial da KUTX em shows intimistas.", tags: ["Hospitalidade", "Música"] },
+      { id: 15, title: "Peaky Blinders: The Garrison by Netflix", type: "ativacao", date: "12 a 14 de março", time: "O dia todo", location: "The Fox Den, 920 Congress Ave.", description: "Bar personalizado e rico em detalhes do filme. Fãs podem sair com tatuagem ou corte de cabelo inspirado nos Peaky.", tags: ["Filmes/Séries", "Imersivo"] },
+      { id: 16, title: "The Lodge by Paramount+", type: "ativacao", date: "12 a 15 de março", time: "O dia todo", location: "Clive Bar, 600 Davis St.", description: "Jornada imersiva interativa com conteúdos de sucesso e franquias icônicas no quarto ano consecutivo.", tags: ["Filmes/Séries", "Entretenimento"] },
+      { id: 17, title: "Ryze Coffee", type: "ativacao", date: "12 a 14 de março", time: "Manhã / Tarde", location: "301 Congress Porch", description: "Pop-up com café de cogumelos, matcha, música ao vivo e yoga com DJ.", tags: ["Wellness", "Brindes"] },
+      { id: 18, title: "Redbreast Unhidden Bar", type: "ativacao", date: "13 e 14 de março", time: "Noite", location: "Powder Room, 301W 5th St.", description: "Descubra coquetéis elaborados e degustações de whiskey irlandês com toque cinematográfico.", tags: ["Bebidas", "21+", "Inscrição Prévia"] },
+      { id: 19, title: "Burger Mart From Invincible (Prime Video)", type: "ativacao", date: "12 a 14 de março", time: "O dia todo", location: "201 E 4th St", description: "A experiência reproduzirá o Burger Mart, lanchonete da série de animação, em parceria com a Brisk.", tags: ["Filmes/Séries", "Comida"] },
+      { id: 20, title: "Congress Ave Block Party", type: "ativacao", date: "12 a 18 de março", time: "O dia todo", location: "900 Congress Ave", description: "Ponto de encontro do SXSW com bebidas, comidas e brindes gratuitos de patrocinadores.", tags: ["Networking", "Brindes Grátis"] },
+      { id: 21, title: "Free Professional Headshots by Fujifilm", type: "ativacao", date: "16 e 17 de março", time: "Horário comercial", location: "Fairmont - Manchester Ballroom", description: "Atualize seu perfil no LinkedIn de graça com a Precision Camera & Video e Fujifilm.", tags: ["Utilidade", "Brindes"] },
+      { id: 22, title: "Tokyo Joshi Pro Wrestling", type: "ativacao", date: "17 e 18 de março", time: "Noite", location: "Palmer Events Center", description: "Espetáculo de luta livre feminina que mistura cultura pop japonesa e música. Evento inusitado.", tags: ["Esporte", "Ingresso Pago"] },
+      { id: 34, title: "Planet Margo by Apple TV", type: "ativacao", date: "12 de março", time: "O dia todo", location: "800 Congress Street Closure", description: "Photo opportunity inspirada no universo da série Margo's Got Money Troubles.", tags: ["Filmes/Séries", "Fotos"] },
+      { id: 35, title: "The F-Stop by Focus Features", type: "ativacao", date: "12 a 14 de março", time: "O dia todo", location: "The Contemporary Austin", description: "Experiência imersiva itinerante em um Airstream para as produções Obsession e The AI Doc.", tags: ["Filmes/Séries", "Imersivo"] },
+      { id: 36, title: "Pretty Lethal Ballerina Box (Prime Video)", type: "ativacao", date: "13 a 15 de março", time: "O dia todo", location: "The Contemporary Austin", description: "Instalação ousada inspirada no filme. Entre na caixa para capturar seu momento em movimento.", tags: ["Filmes/Séries", "Fotos"] },
+      { id: 37, title: "hālo+ haus", type: "ativacao", date: "12 a 15 de março", time: "O dia todo", location: "4th St Closure", description: "Experiência dedicada à beleza, bem-estar, autocuidado e longevidade em rua fechada.", tags: ["Wellness", "Imersivo"] },
+      { id: 38, title: "Invincible VS Arcade Pop Up", type: "ativacao", date: "12 a 14 de março", time: "O dia todo", location: "4th & Brazos St. Closure", description: "Arcade pop-up exclusivo com 10 personagens jogáveis do novo jogo de luta da Skybound.", tags: ["Games", "Imersivo"] },
+      { id: 39, title: "The Future of Flight by Cirrus", type: "ativacao", date: "13 a 15 de março", time: "O dia todo", location: "Carmelo's Lot, 510E 5th St.", description: "Experimente voar em uma aeronave usando Apple Pro Vision e conheça o novo SR Series G7+.", tags: ["Tecnologia", "Realidade Virtual"] },
+      { id: 40, title: "Superhuman Suite", type: "ativacao", date: "14 a 16 de março", time: "O dia todo", location: "Antone's, 305E 5th St.", description: "Ocupação da plataforma de IA com a experiência imersiva Epochs of Communication e shows.", tags: ["Tecnologia", "Música"] },
+      { id: 41, title: "Teoritta Doll (Crunchyroll)", type: "ativacao", date: "14 a 18 de março", time: "O dia todo", location: "Omni Hotel, 700 San Jacinto Blvd.", description: "Animatrônico da personagem Teoritta que interage após receber carinhos. Sem necessidade de badge.", tags: ["Anime", "Sem Credencial"] },
+      { id: 42, title: "The Future of Fashion by Refind", type: "ativacao", date: "12 de março", time: "O dia todo / Noite", location: "Hotel Van Zandt, 605 Davis St.", description: "Demonstrações fashion-tech, pop-ups, talks e desfile com coquetel exclusivo.", tags: ["Moda", "Inscrição Prévia"] },
+      { id: 43, title: "SXJP 'Infusion Japan'", type: "ativacao", date: "13 de março", time: "O dia todo", location: "Q Branch, 200E 6th St.", description: "Imersão sensorial no Japão com storytelling visual, sushi, saquê e música.", tags: ["Cultura", "Inscrição Prévia"] },
+      { id: 46, title: "Variety True Crime Summit", type: "ativacao", date: "Datas a confirmar", time: "A confirmar", location: "Local a confirmar", description: "Summit temático da Variety dedicado a discutir produções e narrativas de true crime.", tags: ["Summit", "Entretenimento"] }
+    ];
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('all');
+      const [showShareModal, setShowShareModal] = useState(false);
+
+      const tabs = [
+        { id: 'all', label: 'Tudo', icon: <IconZap size={16} /> },
+        { id: 'show', label: 'Shows', icon: <IconMusic size={16} /> },
+        { id: 'casa', label: 'Casas', icon: <IconTent size={16} /> },
+        { id: 'ativacao', label: 'Ativações', icon: <IconExternalLink size={16} /> }
+      ];
+
+      const filteredEvents = eventsData.filter(event => 
+        activeTab === 'all' ? true : event.type === activeTab
+      );
+
+      return (
+        <div className="w-full">
+          {/* HEADER */}
+          <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-lg border-b border-slate-800 px-4 py-5 flex justify-between items-center shadow-md">
+            <div>
+              <h1 className="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-orange-400">
+                SXSW 2026
+              </h1>
+              <p className="text-xs text-slate-400 font-medium uppercase tracking-wider mt-1">Guia de Experiências</p>
+            </div>
+            
+            <button 
+              onClick={() => setShowShareModal(true)}
+              className="p-2.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-pink-500"
+              aria-label="Compartilhar App"
+            >
+              <IconShare size={20} className="text-slate-200" />
+            </button>
+          </header>
+
+          {/* FILTER TABS */}
+          <div className="sticky top-[73px] z-30 bg-slate-950/95 px-4 py-3 border-b border-slate-800 overflow-x-auto hide-scrollbar">
+            <div className="flex gap-2">
+              {tabs.map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap
+                    ${activeTab === tab.id 
+                      ? 'bg-gradient-to-r from-pink-500 to-orange-500 text-white shadow-lg shadow-pink-500/20' 
+                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                    }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* EVENT LIST */}
+          <main className="p-4 max-w-3xl mx-auto space-y-4">
+            {filteredEvents.map((event) => (
+              <article 
+                key={event.id} 
+                className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm hover:border-slate-700 transition-colors"
+              >
+                <div className="flex justify-between items-start mb-3">
+                  <span className={`text-[10px] uppercase tracking-wider font-bold px-2.5 py-1 rounded-md
+                    ${event.type === 'show' ? 'bg-indigo-500/10 text-indigo-400' : 
+                      event.type === 'casa' ? 'bg-emerald-500/10 text-emerald-400' : 
+                      'bg-pink-500/10 text-pink-400'}`}>
+                    {event.type === 'show' ? 'Show Musical' : event.type === 'casa' ? 'Casa Temática' : 'Ativação'}
+                  </span>
+                </div>
+
+                <h2 className="text-xl font-bold mb-2 leading-tight text-white">{event.title}</h2>
+                <p className="text-slate-400 text-sm mb-4 leading-relaxed">{event.description}</p>
+
+                <div className="space-y-2 mb-4">
+                  <div className="flex items-center text-slate-300 text-sm">
+                    <IconCalendar size={16} className="text-slate-500 mr-2 flex-shrink-0" />
+                    <span>{event.date}</span>
+                  </div>
+                  <div className="flex items-center text-slate-300 text-sm">
+                    <IconClock size={16} className="text-slate-500 mr-2 flex-shrink-0" />
+                    <span>{event.time}</span>
+                  </div>
+                  <div className="flex items-start text-slate-300 text-sm">
+                    <IconMapPin size={16} className="text-slate-500 mr-2 flex-shrink-0 mt-0.5" />
+                    <span>{event.location}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-800/60">
+                  {event.tags.map((tag, idx) => (
+                    <span 
+                      key={idx} 
+                      className={`text-xs font-medium px-2 py-1 rounded-full flex items-center gap-1
+                        ${tag === 'Inscrição Prévia' || tag === 'Ingresso Pago' ? 'bg-amber-500/10 text-amber-400' : 
+                          tag === 'Brasil' ? 'bg-green-500/10 text-green-400' :
+                          'bg-slate-800 text-slate-300'}`}
+                    >
+                      {tag === 'Inscrição Prévia' && <IconInfo size={12} />}
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+
+            {filteredEvents.length === 0 && (
+              <div className="text-center py-12 text-slate-500">
+                Nenhum evento encontrado nesta categoria.
+              </div>
+            )}
+          </main>
+
+          {/* SHARE MODAL INFORMATIVO */}
+          {showShareModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+              <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-sm w-full shadow-2xl relative animate-in fade-in zoom-in duration-200">
+                <button 
+                  onClick={() => setShowShareModal(false)}
+                  className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+                >
+                  <IconX size={20} />
+                </button>
+                
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="bg-gradient-to-br from-pink-500 to-orange-500 p-2.5 rounded-full text-white shadow-lg shadow-pink-500/30">
+                    <IconShare size={20} />
+                  </div>
+                  <h3 className="text-xl font-bold text-white">Compartilhar o Guia</h3>
+                </div>
+                
+                <p className="text-slate-300 text-sm mb-4 leading-relaxed">
+                  Para compartilhar com seus amigos, basta copiar o link da barra de endereço do seu navegador!
+                </p>
+                
+                <button 
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    alert("Link copiado!");
+                    setShowShareModal(false);
+                  }}
+                  className="w-full bg-slate-800 text-white font-semibold py-3 rounded-xl hover:bg-slate-700 transition-colors border border-slate-700"
+                >
+                  Copiar Link Agora
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
